@@ -494,10 +494,6 @@ export default function ImportPage() {
     }
   };
 
-  const toggleStatusFilter = (status: RowStatus) => {
-    setStatusFilter((prev) => (prev === status ? null : status));
-  };
-
   const toggleRowExpanded = (index: number) => {
     setExpandedRows((prev) => {
       const next = new Set(prev);
@@ -511,6 +507,10 @@ export default function ImportPage() {
     setComparedRows((prev) =>
       prev.map((r, i) => (i === index ? { ...r, selected: !r.selected } : r))
     );
+  };
+
+  const toggleStatusFilter = (status: RowStatus) => {
+    setStatusFilter((prev) => (prev === status ? null : status));
   };
 
   const validCount = parsedRows.filter((r) => r.valid).length;
