@@ -138,7 +138,12 @@ export default function BookForm({ initialData, onSubmit, onCancel, isLoading, e
     try {
       const cleanIsbn = isbn.replace(/[^0-9X]/gi, '').toUpperCase();
 
-      let data = await fetchBookFromNli(cleanIsbn);
+      let data: Awaited<ReturnType<typeof fetchBookByIsbn>> = null;
+      try {
+        data = await fetchBookFromNli(cleanIsbn);
+      } catch (err) {
+        console.warn('NLI lookup failed, continuing:', err);
+      }
       if (!data) {
         console.log('NLI returned no results, falling back to Google Books');
         data = await fetchBookByIsbn(cleanIsbn);

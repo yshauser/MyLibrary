@@ -5,6 +5,10 @@ import react from '@vitejs/plugin-react-swc'
 export default defineConfig({
   plugins: [react()],
   base: '/MyLibrary/',
+  server: {
+    host: '0.0.0.0',
+    port: 5174
+  },
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version)
     }

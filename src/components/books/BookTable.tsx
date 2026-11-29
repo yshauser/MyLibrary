@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { toShortDanacode } from '../../utils/danacode';
 import {
   Table,
@@ -97,6 +97,36 @@ export default function BookTable({ books, onDelete, onLoan }: BookTableProps) {
   const rowsPerPage = parseInt(searchParams.get('rows') ?? '25', 10);
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const [searchInput, setSearchInput] = useState(searchQuery);
+  const committedSearch = useRef(searchQuery);
+  const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    if (searchQuery !== committedSearch.current) {
+      committedSearch.current = searchQuery;
+      clearTimeout(searchTimer.current);
+      setSearchInput(searchQuery);
+    }
+  }, [searchQuery]);
+
+  useEffect(() => () => clearTimeout(searchTimer.current), []);
+
+  const handleSearchChange = (value: string) => {
+    setSearchInput(value);
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => {
+      committedSearch.current = value;
+      setParam('search', value);
+    }, 300);
+  };
+
+  const clearSearch = () => {
+    clearTimeout(searchTimer.current);
+    setSearchInput('');
+    committedSearch.current = '';
+    setParam('search', '');
+  };
 
   const setParam = (key: string, value: string) => {
     setSearchParams((prev) => {
@@ -310,17 +340,17 @@ export default function BookTable({ books, onDelete, onLoan }: BookTableProps) {
             <TextField
               fullWidth
               placeholder="חיפוש לפי שם ספר, מחבר, ISBN, מספר מזהה, סדרה..."
-              value={searchQuery}
-              onChange={(e) => setParam('search', e.target.value)}
+              value={searchInput}
+              onChange={(e) => handleSearchChange(e.target.value)}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
                     <SearchIcon />
                   </InputAdornment>
                 ),
-                endAdornment: searchQuery ? (
+                endAdornment: searchInput ? (
                   <InputAdornment position="end">
-                    <IconButton size="small" onClick={() => setParam('search', '')}>
+                    <IconButton size="small" onClick={clearSearch}>
                       <ClearIcon />
                     </IconButton>
                   </InputAdornment>
