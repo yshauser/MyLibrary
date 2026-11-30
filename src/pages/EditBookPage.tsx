@@ -37,6 +37,7 @@ export default function EditBookPage() {
   }, [id]);
 
   const handleSubmit = async (data: BookFormData) => {
+    // console.log('DEBUG handleSubmit', { data });
     if (!id) return;
     setSaving(true);
     setError('');

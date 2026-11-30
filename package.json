@@ -1,7 +1,7 @@
 {
   "name": "mylibrary",
   "private": true,
-  "version": "1.6.08",
+  "version": "1.6.09",
   "type": "module",
   "scripts": {
     "dev": "vite",
