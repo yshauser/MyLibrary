@@ -25,6 +25,9 @@ import {
   Stack,
   Badge,
   Button,
+  Avatar,
+  Dialog,
+  DialogContent,
   useMediaQuery,
   useTheme,
 } from '@mui/material';
@@ -36,7 +39,9 @@ import {
   KeyboardArrowDown,
   KeyboardArrowUp,
   MenuBook as LoanIcon,
+  MenuBook as BookIcon,
   Clear as ClearIcon,
+  Close as CloseIcon,
   FilterList as FilterIcon,
 } from '@mui/icons-material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -97,6 +102,7 @@ export default function BookTable({ books, onDelete, onLoan }: BookTableProps) {
   const rowsPerPage = parseInt(searchParams.get('rows') ?? '25', 10);
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [coverOpen, setCoverOpen] = useState<{ url: string; title: string } | null>(null);
 
   const [searchInput, setSearchInput] = useState(searchQuery);
   const committedSearch = useRef(searchQuery);
@@ -414,16 +420,7 @@ export default function BookTable({ books, onDelete, onLoan }: BookTableProps) {
           <TableHead>
             <TableRow sx={{ bgcolor: 'primary.main' }}>
               <TableCell sx={{ color: 'white', width: 40 }} />
-              <TableCell sx={{ color: 'white' }}>
-                <TableSortLabel
-                  active={orderBy === 'internalId'}
-                  direction={orderBy === 'internalId' ? order : 'asc'}
-                  onClick={() => handleSort('internalId')}
-                  sx={{ '&.MuiTableSortLabel-root': { color: 'white' }, '& .MuiTableSortLabel-icon': { color: 'white !important' } }}
-                >
-                  מס׳
-                </TableSortLabel>
-              </TableCell>
+              <TableCell sx={{ color: 'white', width: 60 }}>עטיפה</TableCell>
               <TableCell sx={{ color: 'white' }}>
                 <TableSortLabel
                   active={orderBy === 'title'}
@@ -486,7 +483,31 @@ export default function BookTable({ books, onDelete, onLoan }: BookTableProps) {
                       {expandedRow === book.id ? <KeyboardArrowUp /> : <KeyboardArrowDown />}
                     </IconButton>
                   </TableCell>
-                  <TableCell>{book.internalId}</TableCell>
+                  <TableCell sx={{ py: 0.5 }}>
+                    {book.coverImageUrl ? (
+                      <Box
+                        component="img"
+                        src={book.coverImageUrl}
+                        alt={book.title}
+                        onClick={(e) => { e.stopPropagation(); setCoverOpen({ url: book.coverImageUrl!, title: book.title }); }}
+                        sx={{
+                          width: 40,
+                          height: 56,
+                          objectFit: 'cover',
+                          borderRadius: 1,
+                          display: 'block',
+                          cursor: 'zoom-in',
+                        }}
+                      />
+                    ) : (
+                      <Avatar
+                        variant="rounded"
+                        sx={{ width: 40, height: 56, bgcolor: 'primary.light' }}
+                      >
+                        <BookIcon />
+                      </Avatar>
+                    )}
+                  </TableCell>
                   <TableCell sx={{ fontWeight: 500 }}>{book.title}</TableCell>
                   <TableCell>{getAuthorDisplay(book)}</TableCell>
                   {!isMobile && (
@@ -584,6 +605,32 @@ export default function BookTable({ books, onDelete, onLoan }: BookTableProps) {
           labelDisplayedRows={({ from, to, count }) => `${from}-${to} מתוך ${count}`}
         />
       </TableContainer>}
+
+      {/* Cover image lightbox */}
+      <Dialog
+        open={Boolean(coverOpen)}
+        onClose={() => setCoverOpen(null)}
+        maxWidth="sm"
+        onClick={() => setCoverOpen(null)}
+      >
+        <IconButton
+          onClick={(e) => { e.stopPropagation(); setCoverOpen(null); }}
+          sx={{ position: 'absolute', top: 8, right: 8, bgcolor: 'rgba(0,0,0,0.45)', color: 'white', zIndex: 1 }}
+          size="small"
+        >
+          <CloseIcon fontSize="small" />
+        </IconButton>
+        <DialogContent sx={{ p: 0, lineHeight: 0 }}>
+          {coverOpen && (
+            <Box
+              component="img"
+              src={coverOpen.url}
+              alt={coverOpen.title}
+              sx={{ display: 'block', maxWidth: '100%', maxHeight: '80vh', cursor: 'zoom-out' }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 }
